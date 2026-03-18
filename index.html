@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Anemia Risk Prediction</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-r from-blue-100 to-indigo-200 min-h-screen flex items-center justify-center p-6">
+  <div class="bg-white rounded-lg shadow-lg p-8 max-w-md w-full">
+    <h1 class="text-3xl font-bold text-center text-indigo-700 mb-6">Anemia Risk Prediction</h1>
+
+    <!-- CSV Input Box -->
+    <div class="mb-6">
+      <label class="block text-gray-700 font-semibold mb-2">
+        Paste CSV Row
+      </label>
+      <input
+        type="text"
+        id="csvInput"
+        class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+        placeholder="e.g. f,32,10.9,4.26,34.2,80.2,25.5,31.8"
+      />
+      <p class="text-sm text-gray-500 mt-2">
+        Format: Gender, Age, Hb, RBC, PCV, MCV, MCH, MCHC
+      </p>
+
+      <button
+        type="button"
+        id="fillBtn"
+        class="w-full mt-3 bg-green-600 text-white font-bold py-2 rounded-md hover:bg-green-700 transition"
+      >
+        Auto Fill
+      </button>
+    </div>
+
+    <form id="predictForm" class="space-y-4">
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">Gender</label>
+        <select id="gender" class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+          <option value="1">Male</option>
+          <option value="0">Female</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">Age</label>
+        <input
+          type="number"
+          id="age"
+          required
+          class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          placeholder="e.g., 32"
+        />
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">Hb</label>
+        <input
+          type="number"
+          step="0.1"
+          id="hb"
+          required
+          class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          placeholder="e.g., 10.9"
+        />
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">RBC</label>
+        <input
+          type="number"
+          step="0.01"
+          id="rbc"
+          required
+          class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          placeholder="e.g., 4.26"
+        />
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">PCV</label>
+        <input
+          type="number"
+          step="0.1"
+          id="pcv"
+          required
+          class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          placeholder="e.g., 34.2"
+        />
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">MCV</label>
+        <input
+          type="number"
+          step="0.1"
+          id="mcv"
+          required
+          class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          placeholder="e.g., 80.2"
+        />
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">MCH</label>
+        <input
+          type="number"
+          step="0.1"
+          id="mch"
+          required
+          class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          placeholder="e.g., 25.5"
+        />
+      </div>
+
+      <div>
+        <label class="block text-gray-700 font-semibold mb-1">MCHC</label>
+        <input
+          type="number"
+          step="0.1"
+          id="mchc"
+          required
+          class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+          placeholder="e.g., 31.8"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="w-full bg-indigo-600 text-white font-bold py-3 rounded-md hover:bg-indigo-700 transition"
+      >
+        Predict Risk
+      </button>
+    </form>
+
+    <div id="result" class="mt-6 text-center text-xl font-semibold text-indigo-700"></div>
+  </div>
+
+  <script>
+    // Auto Fill from CSV row
+    document.getElementById("fillBtn").addEventListener("click", () => {
+      const csvText = document.getElementById("csvInput").value.trim();
+
+      if (!csvText) {
+        alert("Please paste CSV values first.");
+        return;
+      }
+
+      const values = csvText.split(",").map(v => v.trim());
+
+      if (values.length !== 8) {
+        alert("Please enter exactly 8 values in this order: Gender, Age, Hb, RBC, PCV, MCV, MCH, MCHC");
+        return;
+      }
+
+      let genderValue = values[0].toLowerCase();
+
+      // Support both m/f and 1/0
+      if (genderValue === "m" || genderValue === "male" || genderValue === "1") {
+        genderValue = "1";
+      } else if (genderValue === "f" || genderValue === "female" || genderValue === "0") {
+        genderValue = "0";
+      } else {
+        alert("Gender must be m/f or 1/0.");
+        return;
+      }
+
+      document.getElementById("gender").value = genderValue;
+      document.getElementById("age").value = values[1];
+      document.getElementById("hb").value = values[2];
+      document.getElementById("rbc").value = values[3];
+      document.getElementById("pcv").value = values[4];
+      document.getElementById("mcv").value = values[5];
+      document.getElementById("mch").value = values[6];
+      document.getElementById("mchc").value = values[7];
+    });
+
+    // Predict
+    document.getElementById("predictForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const data = {
+        Gender: parseInt(document.getElementById("gender").value),
+        Age: parseInt(document.getElementById("age").value),
+        Hb: parseFloat(document.getElementById("hb").value),
+        RBC: parseFloat(document.getElementById("rbc").value),
+        PCV: parseFloat(document.getElementById("pcv").value),
+        MCV: parseFloat(document.getElementById("mcv").value),
+        MCH: parseFloat(document.getElementById("mch").value),
+        MCHC: parseFloat(document.getElementById("mchc").value)
+      };
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          document.getElementById("result").innerText = result.error || "Error: Could not get prediction.";
+          return;
+        }
+
+        document.getElementById("result").innerText =
+          `Prediction: ${result.prediction} | Risk Level: ${result.risk_level} (${result.risk_percentage}%)`;
+      } catch (error) {
+        document.getElementById("result").innerText = "Error: Could not get prediction.";
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>

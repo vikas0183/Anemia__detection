@@ -1,10 +1,10 @@
 # Anemia Detection Project
 
 ## How to Run
-Download all the requirements
+Download all the requirements :
 pip install -r requirements.txt
 
-1. Preprocessing steps and visualization of dataset
+1. Preprocessing steps and visualization of dataset :
 python preprocess.py
 
 2. Train the model:
